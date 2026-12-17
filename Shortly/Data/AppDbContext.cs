@@ -8,7 +8,7 @@ namespace Shortly.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
-        DbSet<UrlMapping> UrlMappings { get; set; }
+        public DbSet<UrlMapping> UrlMappings { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<UrlMapping>(entity =>
