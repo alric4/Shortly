@@ -10,7 +10,7 @@ namespace Shortly.Controllers
     [Route("api/[controller]")]
     public class UrlsController : ControllerBase
     {
-        public readonly AppDbContext _context;
+        private readonly AppDbContext _context;
 
         public UrlsController(AppDbContext context)
         {
