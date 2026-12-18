@@ -31,9 +31,17 @@ namespace Shortly.Controllers
             while (await _context.UrlMappings.AnyAsync(u => u.ShortCode == code));
             return code;
         }
+
         [HttpPost]
+
         public async Task<IActionResult> CreateShortUrl([FromBody] CreateUrlDto dto)
         {
+
+            if (!Uri.TryCreate(dto.OriginalUrl, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https"))
+            {
+                return BadRequest("Sadece http ve https adresleri kabul edilir.");
+            }
+
             var shortCode = await GenerateUniqueShortCodeAsync();
             var urlMapping = new UrlMapping
             {
@@ -45,7 +53,7 @@ namespace Shortly.Controllers
             };
             _context.UrlMappings.Add(urlMapping);
             await _context.SaveChangesAsync();
-            return Ok(new { ShortUrl = $"{Request.Scheme}://{Request.Host}/{shortCode}" });
+            return CreatedAtAction(nameof(GetById), new { id = urlMapping.Id }, new { ShortUrl = $"{Request.Scheme}://{Request.Host}/{shortCode}" });
         }
 
         [HttpGet]
