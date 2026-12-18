@@ -47,5 +47,40 @@ namespace Shortly.Controllers
             await _context.SaveChangesAsync();
             return Ok(new { ShortUrl = $"{Request.Scheme}://{Request.Host}/{shortCode}" });
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var urls = await _context.UrlMappings
+                    .OrderByDescending(u => u.CreatedAt)
+                     .Select(u => new UrlResponseDto
+                     {
+                         Id = u.Id,
+                         OriginalUrl = u.OriginalUrl,
+                         ShortCode = u.ShortCode,
+                         CreatedAt = u.CreatedAt,
+                         ClickCount = u.ClickCount,
+                         IsActive = u.IsActive
+                     })
+                     .ToListAsync();
+            return Ok(urls);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var url = await _context.UrlMappings.FindAsync(id);
+            if (url == null) return NotFound();
+            var responseDto = new UrlResponseDto
+            {
+                Id = url.Id,
+                OriginalUrl = url.OriginalUrl,
+                ShortCode = url.ShortCode,
+                CreatedAt = url.CreatedAt,
+                ClickCount = url.ClickCount,
+                IsActive = url.IsActive
+            };
+            return Ok(responseDto);
+        }
     }
 }
