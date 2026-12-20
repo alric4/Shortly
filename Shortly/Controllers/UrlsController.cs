@@ -51,34 +51,26 @@ namespace Shortly.Controllers
                 ClickCount = 0,
                 IsActive = true
             };
+
             _context.UrlMappings.Add(urlMapping);
-            await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetById), new { id = urlMapping.Id }, new { ShortUrl = $"{Request.Scheme}://{Request.Host}/{shortCode}" });
-        }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            var urls = await _context.UrlMappings
-                    .OrderByDescending(u => u.CreatedAt)
-                     .Select(u => new UrlResponseDto
-                     {
-                         Id = u.Id,
-                         OriginalUrl = u.OriginalUrl,
-                         ShortCode = u.ShortCode,
-                         CreatedAt = u.CreatedAt,
-                         ClickCount = u.ClickCount,
-                         IsActive = u.IsActive
-                     })
-                     .ToListAsync();
-            return Ok(urls);
-        }
+            for (int i = 0; i < 3; i++)
+            {
+                try
+                {
+                    await _context.SaveChangesAsync();
+                    return CreatedAtAction(nameof(GetById), new { id = urlMapping.Id }, new { ShortUrl = $"{Request.Scheme}://{Request.Host}/{urlMapping.ShortCode}" });
+                }
+                catch (DbUpdateException)
+                {
+                    urlMapping.ShortCode = await GenerateUniqueShortCodeAsync();
+                }
+            }
 
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id)
+            return StatusCode(500, "Kısa kod üretilemedi, tekrar deneyin.");
+        }
+        private static UrlResponseDto MapToDto(UrlMapping url)
         {
-            var url = await _context.UrlMappings.FindAsync(id);
-            if (url == null) return NotFound();
             var responseDto = new UrlResponseDto
             {
                 Id = url.Id,
@@ -88,7 +80,38 @@ namespace Shortly.Controllers
                 ClickCount = url.ClickCount,
                 IsActive = url.IsActive
             };
-            return Ok(responseDto);
+
+            return responseDto;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var urls = await _context.UrlMappings
+                    .OrderByDescending(u => u.CreatedAt)
+                     .ToListAsync();
+                     
+            return Ok(urls.Select(MapToDto));
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var url = await _context.UrlMappings.FindAsync(id);
+            if (url == null) return NotFound();
+            return Ok(MapToDto(url));
+        }
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var urlMapping = await _context.UrlMappings.FindAsync(id);
+            if (urlMapping == null)
+            {
+                return NotFound();
+            }
+            urlMapping.IsActive = false;
+            await _context.SaveChangesAsync();
+            return NoContent();
         }
     }
 }
