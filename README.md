@@ -30,6 +30,7 @@ Bu proje, backend geliştirme pratiği yapmak ve ASP.NET Core, Entity Framework 
 - ✅ Doğrulama: boş adres, geçersiz URL ve `http/https` dışındaki protokoller reddedilir
 - 🔁 Kısa kod çakışmasında **otomatik yeniden deneme**
 - 🧪 Swagger arayüzü ile tarayıcıdan test edilebilir
+- 🖥️ Sade bir **web arayüzü**: kısaltma, kopyalama, son bağlantıları listeleme ve pasifleştirme
 
 ## 🛠️ Teknolojiler
 
@@ -140,7 +141,9 @@ Shortly/
 ├── Models/
 │   └── UrlMapping.cs            # veritabanı varlığı
 ├── Migrations/                  # EF Core migration dosyaları
-└── Program.cs                   # uygulama başlangıcı ve servis kayıtları
+└── ├── Program.cs               # uygulama başlangıcı ve servis kayıtları
+└── wwwroot/
+    └── index.html               # web arayüzü
 ```
 
 ## 🚀 Kurulum
@@ -161,11 +164,13 @@ Shortly/
    ```powershell
    Update-Database
    ```
-4. Projeyi çalıştır (`F5`). Tarayıcı Swagger sayfasını açar: `https://localhost:7221/swagger`
+4. 4. Projeyi çalıştır (`F5`). Arayüz `https://localhost:7221` adresinde, Swagger ise `https://localhost:7221/swagger` adresinde açılır.
 
 ## 📸 Ekran Görüntüleri
 
 <img width="1902" height="778" alt="Ekran görüntüsü 2026-12-20 211746" src="https://github.com/user-attachments/assets/94aaedb5-08d9-4c73-b9c9-01d0c7720b7a" />
+<img width="1917" height="898" alt="Ekran görüntüsü 2026-12-22 223102" src="https://github.com/user-attachments/assets/9347f2cd-9f40-49db-bde2-2043390068ad" />
+
 
 ## 🔒 Notlar ve Sınırlamalar
 
@@ -175,12 +180,14 @@ Bu proje eğitim amaçlı, yerel ortamda çalışan temel bir sürümdür. Gerç
 - Kötü amaçlı adres kontrolü
 - Güvenli yönlendirme politikası
 - Otomatik testler
+-  Pasifleştirilen bağlantılar API üzerinden yeniden aktifleştirilemez
+- Web arayüzü yapay zekâ yardımıyla oluşturulmuştur, backend (API, veritabanı, iş kuralları) elle yazılmıştır
 
 ## 🗺️ Yol Haritası
 
 - [ ] Otomatik testler (xUnit)
 - [ ] Rate limiting
-- [ ] Basit bir arayüz (frontend)
+- [X] Basit bir arayüz (frontend)
 
 ---
 
