@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortly</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1526;--card:#1a2437;--inset:#0e1627;--line:#2b3750;--text:#eef2f8;--muted:#8b97ad;--accent:#3ddc97;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:clamp(16px,4vw,48px);background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+.stage{width:min(1200px,100%);display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+h1{font-size:1.3rem;font-weight:700;display:flex;gap:10px;align-items:center;margin-bottom:18px}
+h1 svg{width:22px;height:22px;stroke:var(--accent)}
+.row{display:flex;gap:12px}
+input{flex:1;min-width:0;height:56px;padding:0 16px;background:var(--inset);border:1.5px solid var(--line);border-radius:14px;color:var(--text);font:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:var(--muted)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(61,220,151,.14)}
+.go{height:56px;padding:0 22px;border:0;border-radius:14px;background:var(--accent);color:#06210f;font:600 1rem Manrope,sans-serif;display:flex;gap:8px;align-items:center;cursor:pointer;box-shadow:0 8px 24px -8px rgba(61,220,151,.5);transition:transform .15s,filter .2s}
+.go:hover{filter:brightness(1.07)}.go:active{transform:scale(.97)}
+.go:disabled{opacity:.6;cursor:wait}
+.go svg{width:18px;height:18px;transition:transform .2s}.go:hover svg{transform:translateX(3px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.msg{min-height:20px;margin:10px 2px 0;font-size:.85rem;color:#ff9a9a}
+.result{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px;padding:14px 16px;background:var(--inset);border:1px solid var(--line);border-radius:14px;animation:pop .4s cubic-bezier(.2,.9,.3,1.2)}
+.result[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.lbl{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.short{font-family:var(--mono);font-size:.92rem;color:var(--muted);word-break:break-all}
+.short b{color:var(--accent);font-weight:500}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font:600 .8rem Manrope,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.ghost:hover{background:rgba(255,255,255,.05);border-color:#3b4a68}
+.sub{font-size:.9rem;font-weight:600;color:var(--muted);margin:24px 2px 8px}
+ul{list-style:none;padding:0;max-height:220px;overflow:auto}
+li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid rgba(255,255,255,.05)}
+li:first-child{border-top:0}
+.info{flex:1;min-width:0}
+.code{display:block;font-family:var(--mono);font-size:.85rem;color:var(--accent);text-decoration:none}
+.code:hover{text-decoration:underline}
+.orig{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clicks{font-size:.8rem;color:var(--muted);white-space:nowrap}
+li.off{opacity:.5}li.off .code{text-decoration:line-through}
+li.empty{color:var(--muted);font-size:.85rem}
+.intro{max-width:480px}
+.intro h2{font-size:clamp(1.9rem,3.4vw,2.7rem);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.intro>p{margin-top:16px;color:var(--muted);line-height:1.65;max-width:44ch}
+.steps{margin-top:32px;display:grid;gap:20px}
+.step{display:flex;gap:16px}
+.n{min-width:1.2rem;padding-top:2px;font-family:var(--mono);font-size:.9rem;color:var(--accent)}
+.step strong{display:block;margin-bottom:2px;font-weight:600}
+.step p{color:var(--muted);font-size:.92rem;line-height:1.55}
+.src{margin-top:36px;font-size:.85rem;color:var(--muted)}
+.src a{color:var(--accent);text-decoration:none}.src a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.result{animation:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="card">
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Bağlantınızı kısaltın</h1>
+    <form id="form" class="row" novalidate>
+      <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="Uzun URL'nizi buraya yapıştırın..." aria-label="Uzun URL">
+      <button id="go" class="go" type="submit">Kısalt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <p id="msg" class="msg" role="alert"></p>
+    <div id="result" class="result" hidden>
+      <div><div class="lbl">Kısa bağlantınız</div><div id="short" class="short"></div></div>
+      <button id="copy" class="ghost" type="button">Kopyala</button>
+    </div>
+    <h2 class="sub">Son bağlantılar</h2>
+    <ul id="list"></ul>
+  </section>
+  <section class="intro">
+    <h2>Uzun bağlantıları kısaltın, tıklamaları izleyin.</h2>
+    <p>Shortly, yapıştırdığınız adres için benzersiz bir kısa kod üretir. Kısa bağlantıyı açan herkes orijinal adrese yönlendirilir ve her ziyaret sayılır.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><strong>Adresi yapıştırın</strong><p>Uzun URL'yi kutuya yazın. Yalnızca http ve https adresleri kabul edilir.</p></div></div>
+      <div class="step"><span class="n">2</span><div><strong>Kısaltın</strong><p>6 karakterlik benzersiz bir kod üretilir ve kısa bağlantınız hazır olur.</p></div></div>
+      <div class="step"><span class="n">3</span><div><strong>Paylaşın</strong><p>Bağlantı açıldıkça tıklanma sayısı artar, listeden takip edebilirsiniz.</p></div></div>
+    </div>
+    <p class="src">ASP.NET Core, Entity Framework Core ve SQL Server ile geliştirildi. <a href="https://github.com/alric4/Shortly" target="_blank" rel="noopener">Kaynak kodu GitHub'da</a></p>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const input=$('#url'),btn=$('#go'),msg=$('#msg'),res=$('#result'),shortEl=$('#short'),copyBtn=$('#copy'),list=$('#list');
+function paint(url){const i=url.lastIndexOf('/'),b=document.createElement('b');b.textContent=url.slice(i+1);shortEl.replaceChildren(url.slice(0,i+1),b)}
+
+$('#form').addEventListener('submit',async ev=>{
+  ev.preventDefault();msg.textContent='';
+  const v=input.value.trim();
+  if(!v){msg.textContent='Bir adres yapıştırın.';return}
+  btn.disabled=true;
+  try{
+    const r=await fetch('/api/urls',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({originalUrl:v})});
+    if(r.status===201){
+      const d=await r.json();paint(d.shortUrl);
+      res.hidden=true;void res.offsetWidth;res.hidden=false;
+      input.value='';load();
+    }else if(r.status===400){msg.textContent='Geçerli bir http veya https adresi girin.'}
+    else{msg.textContent='Bir sorun oluştu, tekrar deneyin.'}
+  }catch{msg.textContent='Sunucuya ulaşılamadı.'}
+  finally{btn.disabled=false}
+});
+
+copyBtn.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(shortEl.textContent);copyBtn.textContent='Kopyalandı';setTimeout(()=>copyBtn.textContent='Kopyala',1400)}catch{}
+});
+
+async function load(){
+  try{
+    const r=await fetch('/api/urls');if(!r.ok)return;
+    const d=await r.json();list.replaceChildren();
+    if(!d.length){const li=document.createElement('li');li.className='empty';li.textContent='Henüz bağlantı yok. İlk adresini yukarı yapıştır.';list.append(li);return}
+    for(const u of d.slice(0,20)){
+      const li=document.createElement('li');if(!u.isActive)li.className='off';
+      li.innerHTML='<div class="info"><a class="code" target="_blank" rel="noopener"></a><div class="orig"></div></div><span class="clicks"></span>';
+      const a=li.querySelector('.code');a.href=location.origin+'/'+u.shortCode;a.textContent='/'+u.shortCode;
+      li.querySelector('.orig').textContent=u.originalUrl;
+      li.querySelector('.clicks').textContent=u.clickCount+' tık';
+      if(u.isActive){
+        const b=document.createElement('button');b.className='ghost';b.textContent='Pasifleştir';
+        b.onclick=async()=>{b.disabled=true;await fetch('/api/urls/'+u.id,{method:'DELETE'});load()};
+        li.append(b);
+      }
+      list.append(li);
+    }
+  }catch{}
+}
+load();addEventListener('focus',load);
+</script>
+</body>
+</html>
